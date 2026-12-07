@@ -29,10 +29,6 @@ from arretify.semantic_tag_specs import (
 )
 from arretify.types import DocumentContext, ProtectedTag, SectionType, protect_tag, unprotect_tag
 from arretify.utils.html import ensure_tag_id, is_tag
-from arretify.utils.html_element_ranges import (
-    get_contiguous_elements_left,
-    get_contiguous_elements_right,
-)
 from arretify.utils.html_semantic import (
     SemanticTagSpec,
     get_semantic_tag_data,
@@ -43,6 +39,10 @@ from arretify.utils.references import build_reference_tree
 from bs4 import Tag
 
 from ocapi.semantic_tag_specs import OperationSpec
+from ocapi.utils.element_ranges import (
+    get_contiguous_elements_left,
+    get_contiguous_elements_right,
+)
 
 PAGINATION_TAG_SPECS: list[SemanticTagSpec[Any]] = [
     PageSeparatorSpec,

@@ -16,16 +16,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 #
-from typing import Iterator, Literal, Sequence, cast
+from typing import Callable, Iterable, Iterator, Literal, Sequence, cast
 
-from arretify.parsing_utils.numbering import COUNT_PATTERN_S
 from arretify.regex_utils import (
     filter_regex_tree_match_children,
-    flat_map_regex_tree_match,
     iter_regex_tree_match_page_elements_or_strings,
     join_with_or,
     regex_tree,
 )
+from arretify.regex_utils.types import GroupName
 from arretify.types import DocumentContext, ProtectedSoup, ProtectedTag, ProtectedTagOrStr
 from arretify.utils.html_create import make_semantic_tag, make_tag
 from arretify.utils.html_split_merge import make_regex_tree_splitter
@@ -41,6 +40,8 @@ OPERATION_TYPES_GROUP_NAMES = [
     RawOperationType.REPLACE.value,
 ]
 
+
+COUNT_PATTERN_S = r"(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)"
 
 APOSTROPHE = r"['’]"
 
@@ -432,7 +433,7 @@ def _render_operation_match(
     return make_semantic_tag(
         soup,
         OperationSpec,
-        contents=flat_map_regex_tree_match(
+        contents=_flat_map_regex_tree_match(
             operation_match.children,
             lambda group_match: _render_group_match(soup, group_match),
             allowed_group_names=[
@@ -442,6 +443,30 @@ def _render_operation_match(
         ),
         data=_extract_operation_data(operation_match, direction=direction),
     )
+
+
+def _flat_map_regex_tree_match(
+    children: Iterable[regex_tree.Match | ProtectedTagOrStr],
+    map_func: Callable[[regex_tree.Match], Iterable[ProtectedTagOrStr]],
+    allowed_group_names: Sequence[GroupName],
+) -> Iterator[ProtectedTagOrStr]:
+    for child in children:
+        mapped: Iterable[ProtectedTagOrStr] | ProtectedTagOrStr
+        if isinstance(child, regex_tree.Match):
+            if child.group_name not in allowed_group_names:
+                raise ValueError(
+                    f"received unexpected group named {child.group_name}. "
+                    f"Allowed : {allowed_group_names}"
+                )
+            mapped = map_func(child)
+        else:
+            mapped = child
+        # A string or a tag is iterable too, so it is flattened into its characters or its
+        # children, as Arrêtify's `flat_map_regex_tree_match` did.
+        if isinstance(mapped, Iterable):
+            yield from mapped
+        else:
+            yield mapped
 
 
 def _render_group_match(
