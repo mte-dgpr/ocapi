@@ -18,7 +18,6 @@
 #
 from typing import Iterator, Literal, Sequence, cast
 
-from arretify.parsing_utils.numbering import COUNT_PATTERN_S
 from arretify.regex_utils import (
     filter_regex_tree_match_children,
     flat_map_regex_tree_match,
@@ -41,6 +40,8 @@ OPERATION_TYPES_GROUP_NAMES = [
     RawOperationType.REPLACE.value,
 ]
 
+
+COUNT_PATTERN_S = r"(un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix)"
 
 APOSTROPHE = r"['’]"
 
