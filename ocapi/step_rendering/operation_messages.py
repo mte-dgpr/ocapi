@@ -181,6 +181,61 @@ def build_source_operation_messages(
     return messages
 
 
+def build_target_operation_message(
+    op: Operation, error_codes: frozenset[ErrorCode] | None
+) -> OperationMessage:
+    """Build the message describing the version of a target article produced by *op*.
+
+    Counterpart of :func:`build_source_operation_messages`, for the history block
+    of the target article. *error_codes* are those of the produced
+    :class:`ArticleVersion` (empty or ``None`` when the operation was resolved).
+    """
+    source_article = article_display_number(op.source_id.article_id)
+    source_arrete = op.source_id.arrete_id
+    label = operation_type_label(op.operation_type)
+    reason = error_codes_reason(error_codes)
+    if reason is not None:
+        if op.operation_type == OperationType.REPLACE:
+            text = (
+                "La prise en compte de la modification prévue par les dispositions de "
+                f"l'article {source_article} de l'arrêté {source_arrete} "
+                "n'a pas été jusqu'au bout de l'opération. Après vérification, vous pouvez "
+                "intégrer manuellement les dispositions de l'article "
+                f"{source_article} de l'arrêté {source_arrete} ci-après."
+            )
+        else:
+            text = (
+                f"Opération non résolue {label} "
+                f"de l'article {op.source_id.article_id} de l'arrêté {source_arrete}"
+                f" (raison : {reason})"
+            )
+    elif op.operation_type == OperationType.REPLACE:
+        text = (
+            "Les dispositions de cet article ont été automatiquement remplacées par "
+            f"celles prévues à l'article {source_article} de l'arrêté {source_arrete}. "
+            "Vérifiez l'exactitude des dispositions modifiées avant d'effacer "
+            "l'article modificatif."
+        )
+    elif op.operation_type == OperationType.ADD:
+        text = (
+            "Cet article a été automatiquement ajouté à partir de l'article "
+            f"{source_article} de l'arrêté {source_arrete}. "
+            "Vérifiez l'exactitude des dispositions ajoutées avant d'effacer "
+            "l'article modificatif."
+        )
+    elif is_full_section_removal(op):
+        text = (
+            "Cet article comporte des prescriptions qui ont été supprimées par "
+            f"l'article {source_article} de l'arrêté {source_arrete}"
+        )
+    else:
+        text = (
+            f"Version actuelle après {label} "
+            f"par l'article {op.source_id.article_id} de l'arrêté {source_arrete}"
+        )
+    return OperationMessage(op.id, operation_status(error_codes), text)
+
+
 def _section_logical_id(section: Tag) -> str | None:
     """Return the logical article id of *section* (with ``APPENDIX:`` prefix when in appendix)."""
     data_number = section.get("data-number")

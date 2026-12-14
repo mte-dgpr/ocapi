@@ -26,6 +26,7 @@ from ocapi.exceptions import InvalidArticleIdError
 from ocapi.step_rendering.article_filter import filter_superfluous_sections
 from ocapi.step_rendering.operation_messages import (
     build_source_operation_messages,
+    build_target_operation_message,
     inject_messages_into_body,
     is_full_section_removal,
     operation_status,
@@ -348,53 +349,8 @@ def _build_section_history_html(
             f' data-operation-status="{operation_status(last_error_codes)}"'
         )
     history_parts = [f'<div {attrs} style="color: #1b4d89; margin-bottom: 1rem;">']
-    last_reason = error_codes_reason(last_error_codes)
-    if last_operation and last_reason is not None:
-        if last_operation.operation_type == OperationType.REPLACE:
-            source_article = article_display_number(last_operation.source_id.article_id)
-            last_text = (
-                "La prise en compte de la modification prévue par les dispositions de "
-                f"l'article {source_article} de l'arrêté {last_operation.source_id.arrete_id} "
-                "n'a pas été jusqu'au bout de l'opération. Après vérification, vous pouvez "
-                "intégrer manuellement les dispositions de l'article "
-                f"{source_article} de l'arrêté {last_operation.source_id.arrete_id} ci-après."
-            )
-        else:
-            last_text = (
-                f"Opération non résolue {operation_type_label(last_operation.operation_type)} "
-                f"de l'article {last_operation.source_id.article_id} de l'arrêté "
-                f"{last_operation.source_id.arrete_id}"
-                f" (raison : {last_reason})"
-            )
-    elif last_operation:
-        source_article = article_display_number(last_operation.source_id.article_id)
-        if last_operation.operation_type == OperationType.REPLACE:
-            last_text = (
-                "Les dispositions de cet article ont été automatiquement remplacées par "
-                f"celles prévues à l'article {source_article} de l'arrêté "
-                f"{last_operation.source_id.arrete_id}. "
-                "Vérifiez l'exactitude des dispositions modifiées avant d'effacer "
-                "l'article modificatif."
-            )
-        elif last_operation.operation_type == OperationType.ADD:
-            last_text = (
-                f"Cet article a été automatiquement ajouté à partir de l'article "
-                f"{source_article} de l'arrêté {last_operation.source_id.arrete_id}. "
-                "Vérifiez l'exactitude des dispositions ajoutées avant d'effacer "
-                "l'article modificatif."
-            )
-        elif is_full_section_removal(last_operation):
-            last_text = (
-                "Cet article comporte des prescriptions qui ont été supprimées par "
-                f"l'article {source_article} de l'arrêté {last_operation.source_id.arrete_id}"
-            )
-        else:
-            last_text = (
-                "Version actuelle après "
-                f"{operation_type_label(last_operation.operation_type)} "
-                f"par l'article {last_operation.source_id.article_id} "
-                f"de l'arrêté {last_operation.source_id.arrete_id}"
-            )
+    if last_operation:
+        last_text = build_target_operation_message(last_operation, last_error_codes).text
     else:
         last_text = "Version actuelle de l'arrêté initial"
 
@@ -408,22 +364,7 @@ def _build_section_history_html(
         if operation and reason is not None:
             # Unresolved op: previous content was just recopied, so the dropdown
             # would only duplicate the surrounding version. Keep the message only.
-            if operation.operation_type == OperationType.REPLACE:
-                source_article = article_display_number(operation.source_id.article_id)
-                text = (
-                    "La prise en compte de la modification prévue par les dispositions de "
-                    f"l'article {source_article} de l'arrêté {operation.source_id.arrete_id} "
-                    "n'a pas été jusqu'au bout de l'opération. Après vérification, vous pouvez "
-                    "intégrer manuellement les dispositions de l'article "
-                    f"{source_article} de l'arrêté {operation.source_id.arrete_id} ci-après."
-                )
-            else:
-                text = (
-                    f"Opération non résolue "
-                    f"{operation_type_label(operation.operation_type)} de l'article "
-                    f"{operation.source_id.article_id} de l'arrêté "
-                    f"{operation.source_id.arrete_id} (raison : {reason})"
-                )
+            text = build_target_operation_message(operation, error_codes).text
             history_parts.append(
                 f'<p style="margin-left: 1rem; margin-top: 0.5rem; font-weight: bold;">'
                 f"{text}</p>"
