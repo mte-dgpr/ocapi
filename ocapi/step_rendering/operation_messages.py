@@ -100,7 +100,7 @@ def build_source_operation_messages(
             if not error_codes and modifying_arrete:
                 if op.operation_type == OperationType.REPLACE:
                     msg = (
-                        "Les dispositions de cet article ont bien été automatiquement intégrées "
+                        "Les dispositions de cet article ont été automatiquement intégrées "
                         f"au permis consolidé en remplacement de celles prévues à {target}. "
                         "Vérifiez l'exactitude des dispositions modifiées avant d'effacer "
                         "cet article."
@@ -111,13 +111,12 @@ def build_source_operation_messages(
                         "Vérifiez l'exactitude des dispositions ajoutées avant d'effacer "
                         "l'article modificatif."
                     )
-                elif is_full_section_removal(op):
+                else:  # OperationType.REMOVE, whole article or only part of it
                     msg = (
-                        f"La suppression prévue dans {target} a fonctionné. "
-                        "Vous pouvez supprimer le présent article après vérification."
+                        f"La suppression prévue dans {target} a été réalisée automatiquement. "
+                        "Vérifiez l'exactitude des dispositions supprimées avant d'effacer "
+                        "cet article."
                     )
-                else:
-                    msg = f"Opération de consolidation résolue ({label}) dans {target}"
             elif error_codes and modifying_arrete and op.operation_type == OperationType.REPLACE:
                 source_article = article_display_number(op.source_id.article_id)
                 msg = (

@@ -123,7 +123,7 @@ def test_make_permit_other_includes_modifying_with_resolved_ops_only() -> None:
     assert "ID MOD RESOLVED" in html
     assert "TITLE MOD RESOLVED" in html
     assert (
-        "Les dispositions de cet article ont bien été automatiquement intégrées au permis "
+        "Les dispositions de cet article ont été automatiquement intégrées au permis "
         "consolidé en "
         "remplacement de celles prévues à l'article 3 de l'arrêté 2020-01-01."
     ) in html
@@ -256,7 +256,7 @@ def test_make_permit_other_skips_abrogated_modifying_arrete() -> None:
             OperationType.REPLACE,
             frozenset(),
             None,
-            "Les dispositions de cet article ont bien été automatiquement intégrées au permis "
+            "Les dispositions de cet article ont été automatiquement intégrées au permis "
             "consolidé en remplacement de celles prévues à l'article 8.1.1 de l'arrêté "
             "2012-02-21. "
             "Vérifiez l'exactitude des dispositions modifiées avant d'effacer cet article.",
@@ -295,8 +295,9 @@ def test_make_permit_other_skips_abrogated_modifying_arrete() -> None:
             OperationType.REMOVE,
             frozenset(),
             SubTarget(type=SubTargetType.FULL_SECTION, description="ALL"),
-            "La suppression prévue dans l'article 8.1.1 de l'arrêté 2012-02-21 a fonctionné. "
-            "Vous pouvez supprimer le présent article après vérification.",
+            "La suppression prévue dans l'article 8.1.1 de l'arrêté 2012-02-21 a été réalisée "
+            "automatiquement. Vérifiez l'exactitude des dispositions supprimées avant "
+            "d'effacer cet article.",
         ),
         (
             OperationType.REMOVE,
@@ -322,8 +323,9 @@ def test_make_permit_other_skips_abrogated_modifying_arrete() -> None:
             OperationType.REMOVE,
             frozenset(),
             SubTarget(type=SubTargetType.ALINEA, description="premier alinéa"),
-            "Opération de consolidation résolue (abrogation) dans l'article 8.1.1 de "
-            "l'arrêté 2012-02-21",
+            "La suppression prévue dans l'article 8.1.1 de l'arrêté 2012-02-21 a été réalisée "
+            "automatiquement. Vérifiez l'exactitude des dispositions supprimées avant "
+            "d'effacer cet article.",
         ),
     ],
 )
