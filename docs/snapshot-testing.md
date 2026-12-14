@@ -136,7 +136,7 @@ Effets :
 
 - chaque fichier attendu (`operations.json`, `history.json`, `permis.html`)
   est réécrit avec la sortie courante (JSON sérialisé avec `indent=2`,
-  clés triées pour `operations.json`, ordre fixe des propriétés pour `history.json`) ;
+  clés triées pour `operations.json`, propriétés des versions triées par ordre alphabétique pour `history.json`) ;
 - chaque HTML de `snapshots/arretes_tagged/<AIOT>/` est aussi réécrit avec
    la sortie courante de `step_tagging` ;
 - les HTML consolidés et taggés sont normalisés de la même façon par les deux

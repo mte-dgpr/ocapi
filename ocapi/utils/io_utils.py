@@ -542,7 +542,7 @@ def _article_version_to_json_dict(version: ArticleVersion) -> dict[str, Any]:
     codes = version.get("error_codes")
     if codes:
         out["error_codes"] = sorted(c.value for c in codes)
-    return out
+    return dict(sorted(out.items()))
 
 
 def _article_history_sort_key(node_id: NodeId) -> tuple[str, tuple[int, ...], str]:
@@ -558,8 +558,8 @@ def article_history_to_json_dict(history: ArticleHistory) -> dict[str, list[dict
     """Serialize :class:`ArticleHistory` to nested dicts suitable for ``json.dump``.
 
     ``NodeId`` keys become ``"{arrete_id}#{article_id}"`` strings.
-    Version fields use a fixed order: version, content, operation_id, title, error_codes.
-    Writers must preserve insertion order (``sort_keys=False``).
+    Version fields are sorted alphabetically. Writers must not use ``sort_keys=True``:
+    it would also sort the article keys and break their business order.
     ``error_codes`` is written as a sorted list of error code string values.
     """
     return {

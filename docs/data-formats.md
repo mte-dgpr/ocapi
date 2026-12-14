@@ -128,27 +128,27 @@ faite par `validate_arretify_version` à partir de l'attribut
 ```json
 "2021-09-24#1.2.1": [
   {
-    "version": 0,
     "content": "<div data-number=\"1\" data-spec=\"alinea\">Les installations exploitées ...</div>",
     "operation_id": null,
-    "title": "<h4 data-level=\"2\" data-spec=\"section_title\">Article 1.2.1. ...</h4>"
+    "title": "<h4 data-level=\"2\" data-spec=\"section_title\">Article 1.2.1. ...</h4>",
+    "version": 0
   },
   {
-    "version": 1,
     "content": "<p>Les installations exploitées ... </p><table>...</table>",
     "operation_id": "7",
-    "title": "<h4 data-level=\"2\" ...>Article 1.2.1. ...</h4>"
+    "title": "<h4 data-level=\"2\" ...>Article 1.2.1. ...</h4>",
+    "version": 1
   }
 ]
 ```
 
 ### Champs
 
-Les propriétés de chaque version sont écrites dans un ordre fixe :
-`version`, `content`, `operation_id`, `title`, puis `error_codes` si présent.
-Les champs absents sont omis sans modifier l'ordre des autres propriétés.
-Les writers conservent cet ordre sans tri alphabétique global ; le classement
-existant des articles reste géré séparément par le sérialiseur.
+Les propriétés de chaque version sont triées par ordre alphabétique
+(`content`, `error_codes` si présent, `operation_id`, `title`, `version`) par le
+sérialiseur, quel que soit le writer utilisé. Les writers n'utilisent pas
+`sort_keys=True`, qui trierait aussi les clés d'articles : celles-ci restent dans
+l'ordre métier (`1.2` avant `1.10`) défini par le sérialiseur.
 
 | Champ | Type | Description |
 |---|---|---|

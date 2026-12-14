@@ -399,7 +399,7 @@ class TestLoadOperations:
 
 
 class TestSaveHistory:
-    def test_preserves_canonical_order_in_serialized_text(self, tmp_path: Path) -> None:
+    def test_sorts_version_properties_and_keeps_article_order(self, tmp_path: Path) -> None:
         history: ArticleHistory = {
             NodeId(arrete_id="2020-01-01", article_id=article_id): [
                 ArticleVersion(version=1, title="Title", content="Content", operation_id="op1")
@@ -411,10 +411,10 @@ class TestSaveHistory:
         expected = {
             f"2020-01-01#{article_id}": [
                 {
-                    "version": 1,
                     "content": "Content",
                     "operation_id": "op1",
                     "title": "Title",
+                    "version": 1,
                 }
             ]
             for article_id in ("1.2", "1.10")
@@ -505,16 +505,16 @@ class TestSaveHistory:
 
 class TestArticleHistoryToJsonDict:
     @pytest.mark.parametrize("with_errors", [False, True])
-    def test_version_properties_have_fixed_order(self, with_errors: bool) -> None:
+    def test_version_properties_are_sorted_alphabetically(self, with_errors: bool) -> None:
         node_id = NodeId(arrete_id="2020-01-01", article_id="1")
         version = ArticleVersion(version=1, title="Title", content="Content", operation_id="op1")
         reordered = ArticleVersion(operation_id="op1", content="Content", title="Title", version=1)
         if with_errors:
             version["error_codes"] = frozenset({ErrorCode.PROPAGATED_ERROR})
             reordered["error_codes"] = version["error_codes"]
-        expected_keys = ["version", "content", "operation_id", "title"]
+        expected_keys = ["content", "operation_id", "title", "version"]
         if with_errors:
-            expected_keys.append("error_codes")
+            expected_keys.insert(1, "error_codes")
 
         for item in (version, reordered):
             data = article_history_to_json_dict({node_id: [item]})
