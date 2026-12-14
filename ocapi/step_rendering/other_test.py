@@ -21,16 +21,14 @@ import logging
 import pytest
 from bs4 import BeautifulSoup, Tag
 
-from ocapi.step_rendering.operation_messages import (
-    OperationMessage,
-    build_source_operation_messages,
-)
+from ocapi.step_rendering.operation_messages import build_source_operation_messages
 from ocapi.step_rendering.other import has_no_ops, make_permit_other
 from ocapi.types import (
     ArticleHistory,
     ErrorCode,
     NodeId,
     Operation,
+    OperationMessage,
     OperationType,
     SubTarget,
     SubTargetType,

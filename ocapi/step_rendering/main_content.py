@@ -29,7 +29,6 @@ from ocapi.step_rendering.operation_messages import (
     build_target_operation_message,
     inject_messages_into_body,
     is_full_section_removal,
-    operation_status,
 )
 from ocapi.types import (
     ArreteFile,
@@ -42,6 +41,7 @@ from ocapi.types import (
     article_display_number,
     article_id_sort_tuple,
     error_codes_reason,
+    operation_status,
     operation_type_label,
 )
 from ocapi.utils.arretify_utils import ARRETIFY_APPENDIX_DATA_SPEC, ARRETIFY_SECTION_DATA_SPEC

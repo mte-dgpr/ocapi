@@ -25,7 +25,6 @@ source arrêté is rendered.
 
 import logging
 from collections import defaultdict
-from typing import Literal, NamedTuple
 
 from bs4 import BeautifulSoup, Tag
 
@@ -33,10 +32,12 @@ from ocapi.types import (
     ArticleHistory,
     ErrorCode,
     Operation,
+    OperationMessage,
     OperationType,
     SubTargetType,
     article_display_number,
     error_codes_reason,
+    operation_status,
     operation_type_label,
 )
 from ocapi.utils.arretify_utils import ARRETIFY_APPENDIX_DATA_SPEC
@@ -45,16 +46,6 @@ from ocapi.utils.subtarget_utils import FULL_SECTION_NAMES_LOWER
 _LOGGER = logging.getLogger(__name__)
 
 _WHOLE_ARRETE_ARTICLE_IDS = frozenset({"ALL", "END", "APPENDIX"})
-
-
-def operation_status(error_codes: frozenset[ErrorCode] | None) -> Literal["success", "failure"]:
-    return "failure" if error_codes else "success"
-
-
-class OperationMessage(NamedTuple):
-    operation_id: str
-    status: Literal["success", "failure"]
-    text: str
 
 
 def format_target_reference(op: Operation) -> str:

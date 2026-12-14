@@ -19,7 +19,7 @@
 import re
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, Optional, TypedDict
+from typing import Dict, Literal, NamedTuple, Optional, TypedDict
 
 from arretify.parsing_utils.numbering import NUMBERING_PATTERN_S, str_to_levels
 from bs4 import BeautifulSoup, Tag
@@ -356,6 +356,22 @@ def error_codes_reason(error_codes: "frozenset[ErrorCode] | None") -> str | None
         for code in sorted(error_codes, key=lambda c: c.value)
     ]
     return " ; ".join(reasons)
+
+
+OperationStatus = Literal["success", "failure"]
+
+
+def operation_status(error_codes: "frozenset[ErrorCode] | None") -> OperationStatus:
+    """Return ``"failure"`` when *error_codes* is non-empty, else ``"success"``."""
+    return "failure" if error_codes else "success"
+
+
+class OperationMessage(NamedTuple):
+    """Rendered message about one operation, with its id and resolution status."""
+
+    operation_id: OperationId
+    status: OperationStatus
+    text: str
 
 
 def operation_type_label(operation_type: "OperationType") -> str:
