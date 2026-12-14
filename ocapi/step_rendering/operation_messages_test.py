@@ -58,19 +58,23 @@ def test_build_target_operation_message_add_success() -> None:
     )
 
 
-def test_build_target_operation_message_full_removal_success() -> None:
-    msg = build_target_operation_message(_op(OperationType.REMOVE), frozenset())
-    assert msg.text == (
-        "Cet article comporte des prescriptions qui ont été supprimées par "
-        "l'article 12 de l'arrêté 2019-08-09"
-    )
-
-
-def test_build_target_operation_message_partial_removal_success() -> None:
-    sub_target = SubTarget(type=SubTargetType.PHRASE, position=1)
+@pytest.mark.parametrize(
+    "sub_target",
+    [
+        None,
+        SubTarget(type=SubTargetType.FULL_SECTION, description="all"),
+        SubTarget(type=SubTargetType.PHRASE, position=1),
+        SubTarget(type=SubTargetType.ALINEA, description="premier alinéa"),
+    ],
+)
+def test_build_target_operation_message_removal_success(sub_target: SubTarget | None) -> None:
+    """Whole-article and partial removals share the same wording."""
     msg = build_target_operation_message(_op(OperationType.REMOVE, sub_target), frozenset())
-    assert msg.text.startswith("Version actuelle après ")
-    assert "par l'article 12 de l'arrêté 2019-08-09" in msg.text
+    assert msg.text == (
+        "Cet article comporte des prescriptions qui ont été automatiquement supprimées "
+        "selon l'article 12 de l'arrêté 2019-08-09. Vérifiez l'exactitude des "
+        "dispositions supprimées avant d'effacer l'article modificatif."
+    )
 
 
 def test_build_target_operation_message_replace_failure() -> None:

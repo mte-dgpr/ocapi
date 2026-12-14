@@ -214,15 +214,12 @@ def build_target_operation_message(
             "Vérifiez l'exactitude des dispositions ajoutées avant d'effacer "
             "l'article modificatif."
         )
-    elif is_full_section_removal(op):
+    else:  # OperationType.REMOVE, whole article or only part of it
         text = (
-            "Cet article comporte des prescriptions qui ont été supprimées par "
-            f"l'article {source_article} de l'arrêté {source_arrete}"
-        )
-    else:
-        text = (
-            f"Version actuelle après {label} "
-            f"par l'article {op.source_id.article_id} de l'arrêté {source_arrete}"
+            "Cet article comporte des prescriptions qui ont été automatiquement supprimées "
+            f"selon l'article {source_article} de l'arrêté {source_arrete}. "
+            "Vérifiez l'exactitude des dispositions supprimées avant d'effacer "
+            "l'article modificatif."
         )
     return OperationMessage(op.id, operation_status(error_codes), text)
 

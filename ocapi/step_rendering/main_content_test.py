@@ -574,13 +574,16 @@ def test_make_section_version_displays_unresolved_operation_message() -> None:
         (
             OperationType.REMOVE,
             SubTarget(type=SubTargetType.FULL_SECTION, description="ALL"),
-            "Cet article comporte des prescriptions qui ont été supprimées par l'article 2 "
-            "de l'arrêté 2021-01-01",
+            "Cet article comporte des prescriptions qui ont été automatiquement supprimées "
+            "selon l'article 2 de l'arrêté 2021-01-01. Vérifiez l'exactitude des "
+            "dispositions supprimées avant d'effacer l'article modificatif.",
         ),
         (
             OperationType.REMOVE,
             SubTarget(type=SubTargetType.ALINEA, description="premier alinéa"),
-            "Version actuelle après abrogation par l'article 2 de l'arrêté 2021-01-01",
+            "Cet article comporte des prescriptions qui ont été automatiquement supprimées "
+            "selon l'article 2 de l'arrêté 2021-01-01. Vérifiez l'exactitude des "
+            "dispositions supprimées avant d'effacer l'article modificatif.",
         ),
     ],
 )
