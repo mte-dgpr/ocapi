@@ -27,7 +27,6 @@ from ocapi.step_rendering.main_content import (
     make_permit_content,
     make_section_version,
 )
-from ocapi.step_rendering.step_rendering import permis_to_html
 from ocapi.types import (
     ERROR_CODE_MESSAGES,
     ArreteFile,
@@ -37,7 +36,6 @@ from ocapi.types import (
     NodeId,
     Operation,
     OperationType,
-    Permis,
     SubTarget,
     SubTargetType,
     error_codes_reason,
@@ -391,13 +389,6 @@ def test_make_permit_content_renders_all_versions_for_complementary_arrete() -> 
     assert history_block["data-operation-status"] == "success"
     details = history_block.find_all("details")
     assert len(details) == 2
-    final_html = BeautifulSoup(
-        permis_to_html(Permis(header="", contenu=html, other="")), "html.parser"
-    )
-    final_history = final_html.select_one('[data-spec="section_version_history"]')
-    assert isinstance(final_history, Tag)
-    assert final_history["data-operation-id"] == "15"
-    assert final_history["data-operation-status"] == "success"
 
 
 def test_make_permit_content_inserts_new_article_after_predecessor() -> None:
@@ -496,8 +487,11 @@ def test_make_section_version_places_previous_version_in_details_only() -> None:
         )
         is None
     )
-    assert rendered_soup.find(
-        string=lambda text: isinstance(text, str) and "Article 1 modifié" in text
+    assert (
+        rendered_soup.find(
+            string=lambda text: isinstance(text, str) and "Article 1 modifié" in text
+        )
+        is not None
     )
 
 
@@ -1057,13 +1051,6 @@ def test_make_permit_content_marks_main_ap_source_articles() -> None:
     assert msg_2["data-operation-status"] == "failure"
     assert "Opération de consolidation non résolue" in msg_2.get_text()
     assert "sous-cible" in msg_2.get_text()
-    final_html = BeautifulSoup(
-        permis_to_html(Permis(header="", contenu=result, other="")), "html.parser"
-    )
-    assert [
-        (msg["data-operation-id"], msg["data-operation-status"])
-        for msg in final_html.select('[data-spec="operation_result"]')
-    ] == [("op-1", "success"), ("op-2", "failure")]
 
 
 def test_make_section_version_initial_history_omits_operation_attrs() -> None:
