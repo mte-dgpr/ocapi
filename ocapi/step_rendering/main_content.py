@@ -18,6 +18,7 @@
 #
 
 import logging
+from html import escape
 
 from bs4 import BeautifulSoup, Tag
 
@@ -25,7 +26,9 @@ from ocapi.exceptions import InvalidArticleIdError
 from ocapi.step_rendering.article_filter import filter_superfluous_sections
 from ocapi.step_rendering.operation_messages import (
     build_source_operation_messages,
+    build_target_operation_message,
     inject_messages_into_body,
+    is_full_section_removal,
 )
 from ocapi.types import (
     ArreteFile,
@@ -35,14 +38,13 @@ from ocapi.types import (
     NodeId,
     Operation,
     OperationType,
-    SubTargetType,
     article_display_number,
     article_id_sort_tuple,
     error_codes_reason,
+    operation_status,
     operation_type_label,
 )
 from ocapi.utils.arretify_utils import ARRETIFY_APPENDIX_DATA_SPEC, ARRETIFY_SECTION_DATA_SPEC
-from ocapi.utils.subtarget_utils import FULL_SECTION_NAMES_LOWER
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,14 +53,17 @@ def make_permit_content(
     history: ArticleHistory,
     arrete: ArreteFile,
     operations: list[Operation],
+    modifying_arrete: bool = False,
 ) -> str:
     """Consolidate one arrêté: apply article history versions to its body.
 
     Walks the ``<main>`` and the appendix ``<footer>`` of *arrete*, replacing
     each article section with its consolidated ``section_version`` (latest
     content plus collapsed history). Messages for operations sourced from this
-    arrêté are then injected into the body. Returns the resulting HTML
-    fragment (main + appendix) without the document header.
+    arrêté are then injected into the body. Set ``modifying_arrete`` to use
+    the guidance wording intended for modifying-arrêté source articles.
+    Returns the resulting HTML fragment (main + appendix) without the document
+    header.
     """
     arrete_id = arrete.id
     consolidated_soup = BeautifulSoup(str(arrete.soup), "html.parser")
@@ -143,7 +148,9 @@ def make_permit_content(
         body_parts.append(str(appendix))
     body_html = "".join(body_parts)
 
-    messages = build_source_operation_messages(arrete_id, operations, history)
+    messages = build_source_operation_messages(
+        arrete_id, operations, history, modifying_arrete=modifying_arrete
+    )
     return inject_messages_into_body(body_html, messages)
 
 
@@ -321,32 +328,29 @@ def _build_section_history_html(
     str
         HTML of the history block to insert into the ``section_version``.
     """
-    history_parts = [
-        '<div data-spec="section_version_history" style="color: #1b4d89; margin-bottom: 1rem;">'
-    ]
     if not versions:
-        history_parts.append("</div>")
-        return "".join(history_parts)
+        return (
+            '<div data-spec="section_version_history" '
+            'style="color: #1b4d89; margin-bottom: 1rem;"></div>'
+        )
 
     last_version = versions[-1]
-    last_error_codes = last_version.get("error_codes")
     last_operation_id = last_version.get("operation_id")
     last_operation = operation_by_id.get(str(last_operation_id)) if last_operation_id else None
-    last_reason = error_codes_reason(last_error_codes)
-    if last_operation and last_reason is not None:
-        last_text = (
-            f"Opération non résolue {operation_type_label(last_operation.operation_type)} "
-            f"de l'article {last_operation.source_id.article_id} de l'arrêté "
-            f"{last_operation.source_id.arrete_id}"
-            f" (raison : {last_reason})"
+    if last_operation_id and last_operation is None and "error_codes" not in last_version:
+        raise ValueError(f"Cannot determine status for unknown operation {last_operation_id!r}")
+    last_error_codes = last_version.get(
+        "error_codes", last_operation.error_codes if last_operation else frozenset()
+    )
+    attrs = 'data-spec="section_version_history"'
+    if last_operation_id:
+        attrs += (
+            f' data-operation-id="{escape(last_operation_id, quote=True)}"'
+            f' data-operation-status="{operation_status(last_error_codes)}"'
         )
-    elif last_operation:
-        last_text = (
-            "Version actuelle après "
-            f"{operation_type_label(last_operation.operation_type)} "
-            f"par l'article {last_operation.source_id.article_id} "
-            f"de l'arrêté {last_operation.source_id.arrete_id}"
-        )
+    history_parts = [f'<div {attrs} style="color: #1b4d89; margin-bottom: 1rem;">']
+    if last_operation:
+        last_text = build_target_operation_message(last_operation, last_error_codes).text
     else:
         last_text = "Version actuelle de l'arrêté initial"
 
@@ -360,13 +364,10 @@ def _build_section_history_html(
         if operation and reason is not None:
             # Unresolved op: previous content was just recopied, so the dropdown
             # would only duplicate the surrounding version. Keep the message only.
+            text = build_target_operation_message(operation, error_codes).text
             history_parts.append(
                 f'<p style="margin-left: 1rem; margin-top: 0.5rem; font-weight: bold;">'
-                f"Opération non résolue "
-                f"{operation_type_label(operation.operation_type)} de l'article "
-                f"{operation.source_id.article_id} de l'arrêté "
-                f"{operation.source_id.arrete_id}"
-                f" (raison : {reason})</p>"
+                f"{text}</p>"
             )
             continue
 
@@ -442,11 +443,4 @@ def _is_abrogated(
         return False
     if latest_operation.operation_type != OperationType.REMOVE:
         return False
-    sub_target = latest_operation.sub_target
-    if sub_target is None:
-        return True
-    if sub_target.type != SubTargetType.FULL_SECTION:
-        return False
-    if sub_target.description is None:
-        return False
-    return sub_target.description.strip().lower() in FULL_SECTION_NAMES_LOWER
+    return is_full_section_removal(latest_operation)

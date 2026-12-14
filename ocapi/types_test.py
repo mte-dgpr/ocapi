@@ -40,6 +40,7 @@ from .types import (
     article_id_sort_tuple,
     canonicalize_article_id_candidate,
     is_low_severity_op,
+    operation_status,
     parse_arrete_id,
     parse_article_id,
     parse_filename,
@@ -544,3 +545,15 @@ def test_permit_title_aiot_code_is_stored() -> None:
 
 def test_permit_title_aiot_code_can_be_none() -> None:
     assert PermitTitleSpec(aiot_code=None).aiot_code is None
+
+
+@pytest.mark.parametrize(
+    "error_codes, expected",
+    [
+        (None, "success"),
+        (frozenset(), "success"),
+        (frozenset({ErrorCode.PROPAGATED_ERROR}), "failure"),
+    ],
+)
+def test_operation_status(error_codes: frozenset[ErrorCode] | None, expected: str) -> None:
+    assert operation_status(error_codes) == expected
