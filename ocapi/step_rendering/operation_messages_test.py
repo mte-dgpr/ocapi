@@ -88,11 +88,30 @@ def test_build_target_operation_message_replace_failure() -> None:
     )
 
 
-@pytest.mark.parametrize("op_type", [OperationType.ADD, OperationType.REMOVE])
-def test_build_target_operation_message_other_failure(op_type: OperationType) -> None:
+@pytest.mark.parametrize(
+    ("op_type", "expected"),
+    [
+        (
+            OperationType.ADD,
+            "L'ajout prévu par les dispositions de l'article 12 de l'arrêté 2019-08-09 "
+            "n'a pas été jusqu'au bout de l'opération. Après vérification, vous pouvez "
+            "intégrer manuellement les dispositions de l'article 12 de l'arrêté "
+            "2019-08-09 ci-après.",
+        ),
+        (
+            OperationType.REMOVE,
+            "La suppression prévue par les dispositions de l'article 12 de l'arrêté "
+            "2019-08-09 n'a pas été jusqu'au bout de l'opération. Après vérification, "
+            "vous pouvez supprimer manuellement les dispositions concernées de cet article.",
+        ),
+    ],
+)
+def test_build_target_operation_message_add_remove_failure(
+    op_type: OperationType, expected: str
+) -> None:
     msg = build_target_operation_message(
         _op(op_type), frozenset({ErrorCode.ERROR_FINDING_SUBTARGET})
     )
     assert msg.status == "failure"
-    assert msg.text.startswith("Opération non résolue ")
-    assert "de l'article 12 de l'arrêté 2019-08-09 (raison : " in msg.text
+    assert "raison" not in msg.text
+    assert expected == msg.text

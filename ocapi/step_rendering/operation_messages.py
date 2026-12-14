@@ -183,9 +183,7 @@ def build_target_operation_message(
     """
     source_article = article_display_number(op.source_id.article_id)
     source_arrete = op.source_id.arrete_id
-    label = operation_type_label(op.operation_type)
-    reason = error_codes_reason(error_codes)
-    if reason is not None:
+    if error_codes:
         if op.operation_type == OperationType.REPLACE:
             text = (
                 "La prise en compte de la modification prévue par les dispositions de "
@@ -194,11 +192,20 @@ def build_target_operation_message(
                 "intégrer manuellement les dispositions de l'article "
                 f"{source_article} de l'arrêté {source_arrete} ci-après."
             )
-        else:
+        elif op.operation_type == OperationType.ADD:
             text = (
-                f"Opération non résolue {label} "
-                f"de l'article {op.source_id.article_id} de l'arrêté {source_arrete}"
-                f" (raison : {reason})"
+                "L'ajout prévu par les dispositions de "
+                f"l'article {source_article} de l'arrêté {source_arrete} "
+                "n'a pas été jusqu'au bout de l'opération. Après vérification, vous pouvez "
+                "intégrer manuellement les dispositions de l'article "
+                f"{source_article} de l'arrêté {source_arrete} ci-après."
+            )
+        else:  # OperationType.REMOVE
+            text = (
+                "La suppression prévue par les dispositions de "
+                f"l'article {source_article} de l'arrêté {source_arrete} "
+                "n'a pas été jusqu'au bout de l'opération. Après vérification, vous pouvez "
+                "supprimer manuellement les dispositions concernées de cet article."
             )
     elif op.operation_type == OperationType.REPLACE:
         text = (
